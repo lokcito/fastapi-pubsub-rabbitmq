@@ -1,0 +1,14 @@
+# Dockerfile.worker
+FROM python:3.11-slim
+
+WORKDIR /app
+COPY app/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY app /app
+
+ENV REDIS_URL=redis://redis:6379/0
+ENV RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+
+# El entrypoint arranca el worker usando dramatiq CLI
+CMD ["dramatiq", "dramatiq_worker", "--processes", "1", "--threads", "2"]
